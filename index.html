@@ -5248,7 +5248,7 @@ const DK=t=>'nmt:done:'+t;
 const doneRec=t=>LS.get(DK(t));
 const RD=k=>!!LS.get('nmt:read:'+k),TRB=k=>LS.get('nmt:tr:'+k),AUD=k=>!!LS.get('nmt:aud:'+k);
 const BASE=k=>(TOP[k].f||'').replace(/\.pdf$/,'');
-const AUT={n1:['Від кременю до полісів: давня Україна',23],n3:['Меч, закон і престол: народження Київської Русі',30],n4:['Корона під тінню Орди',23]};
+const AUT={n1:['Від кременю до полісів: давня Україна',23],n3:['Меч, закон і престол: народження Київської Русі',30],n4:['Корона під тінню Орди',23],n5:['Мури Луцька і межі литовського правління',28],n6:['Люблін 1569: ціна автономії',18]};
 function blk(n,ok,title,desc,body,on){return '<div class="step'+(ok?' ok':'')+(on?' on':'')+'"><div class="n">'+(ok?'✓':n)+'</div><div><h4>'+title+'</h4><p>'+desc+'</p><div class="row">'+body+'</div></div></div>'}
 function drawTopics(){
  const ctl=sel.mode==='ctl',k=sel.top,t=TOP[k];
