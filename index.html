@@ -83,6 +83,7 @@ label.f{display:block;font-weight:600;margin-bottom:6px}
 .ptx p{color:var(--ink)!important;font-size:15px;line-height:1.6}
 .step audio{width:100%;max-width:540px}
 .aut{width:100%;font-size:14px;margin-bottom:2px}
+.ep{width:100%;margin:4px 0 8px}
 .step{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--panel)}
 .step.on{border-color:var(--blue2);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue2) 18%,transparent)}
 .step .n{width:44px;height:44px;border-radius:12px;background:var(--chip);display:grid;place-items:center;font:700 20px Unbounded,sans-serif}
@@ -5246,15 +5247,21 @@ async function sendResult(){
 const NUM=t=>TOP[t]&&TOP[t].v?Math.min(50,B.filter(q=>q.t===t&&q.av).length):50, MIN=t=>55;
 const DK=t=>'nmt:done:'+t;
 const doneRec=t=>LS.get(DK(t));
-const RD=k=>!!LS.get('nmt:read:'+k),TRB=k=>LS.get('nmt:tr:'+k),AUD=k=>!!LS.get('nmt:aud:'+k);
+const RD=k=>!!LS.get('nmt:read:'+k),TRB=k=>LS.get('nmt:tr:'+k),AUD=k=>!!AUT[k]&&AUDN(k)===AUT[k].length;
 const BASE=k=>(TOP[k].f||'').replace(/\.pdf$/,'');
-const AUT={n1:['Від кременю до полісів: давня Україна',23],n3:['Меч, закон і престол: народження Київської Русі',30],n4:['Корона під тінню Орди',23],n5:['Мури Луцька і межі литовського правління',28],n6:['Люблін 1569: ціна автономії',18]};
+const AUT={n1:[['','Від кременю до полісів: давня Україна',23]],n3:[['','Меч, закон і престол: народження Київської Русі',30]],n4:[['','Корона під тінню Орди',23]],n5:[['','Мури Луцька і межі литовського правління',28]],n6:[['','Люблін 1569: ціна автономії',18]],
+n17:[['','Освіта та наука під імперським тиском',17]],
+n24:[['-1','Інженерія людських душ під бетоном Дніпрогесу',21],['-2','Чорні дошки та окупація пам’яті',23],['-3','Від харківської опери до розстрілів у Сандармоху',21]],
+n25:[['-1','Як українці протистояли польській асиміляції',19],['-2','Незалежність Карпатської України під гуркіт артилерії',25]],
+n26:[['-1','Спільний парад Вермахту та Червоної армії',18],['-2','Як радянська влада нищила Україну при відступі',21],['-3','Жорстока математика виживання в окупованій Україні',21],['-4','Чорна піхота та депортація кримських татар',15]],
+n31:[['','Від ядерної зброї до Помаранчевої революції',13]]};
+const AUDN=k=>(AUT[k]||[]).filter((e,i)=>LS.get('nmt:aud:'+k+':'+i)).length;
 function blk(n,ok,title,desc,body,on){return '<div class="step'+(ok?' ok':'')+(on?' on':'')+'"><div class="n">'+(ok?'✓':n)+'</div><div><h4>'+title+'</h4><p>'+desc+'</p><div class="row">'+body+'</div></div></div>'}
 function drawTopics(){
  const ctl=sel.mode==='ctl',k=sel.top,t=TOP[k];
  $('vStart').classList.toggle('pg-topic',!!t);$('vStart').classList.toggle('pg-list',!t);
  const cardH=([k,v])=>{const d=doneRec(k),tb=TRB(k),n=B.filter(q=>q.t===k).length;
-  const st=(v.v?[RD(k)?'🖼 ✓':'🖼 —']:[RD(k)?'📘 ✓':'📘 —',AUD(k)?'🎧 ✓':'🎧 —']).concat([tb!=null?'🏋 '+tb+'%':'🏋 —',d?'📝 ✓':'📝 —']).map(x=>'<span class="st">'+x+'</span>').join(' · ');
+  const st=(v.v?[RD(k)?'🖼 ✓':'🖼 —']:[RD(k)?'📘 ✓':'📘 —',!AUT[k]?'🎧 —':AUD(k)?'🎧 ✓':AUT[k].length>1?'🎧 '+AUDN(k)+'/'+AUT[k].length:'🎧 —']).concat([tb!=null?'🏋 '+tb+'%':'🏋 —',d?'📝 ✓':'📝 —']).map(x=>'<span class="st">'+x+'</span>').join(' · ');
   return '<button class="opt'+(d?' done':'')+'" data-v="'+k+'" aria-pressed="false"><b>'+esc(v.n)+'</b><small>'+(n?st:'Тест готується')+'</small></button>'};
  const E=Object.entries(TOP);
  $('topSeg').innerHTML='<h4 class="grp">Теми програми НМТ</h4>'+E.filter(e=>!e[1].v).map(cardH).join('')+'<h4 class="grp">Візуальні об’єкти НМТ — окремі тести</h4>'+E.filter(e=>e[1].v).map(cardH).join('');
@@ -5266,14 +5273,15 @@ function drawTopics(){
   h+=blk(1,rd,'🖼 Галерея для вивчення','Перегляньте всі зображення з назвами й короткими довідками. Потім позначте, що опрацювали.','<button id="galBtn">Відкрити галерею ('+G.length+')</button><button id="readBtn">'+(rd?'✓ Опрацьовано':'Я опрацював(-ла) галерею')+'</button><div id="gal" class="gal hidden"></div>');
  } else {
   h+=blk(1,rd,'📘 Матеріал','Конспект теми й текст подкасту. Уважно прочитайте, а потім позначте, що опрацювали.','<a class="b" href="pdf/'+t.f+'" target="_blank" rel="noopener">📘 Відкрити конспект (PDF)</a><button id="readBtn">'+(rd?'✓ Опрацьовано':'Я опрацював(-ла) матеріал')+'</button><details id="ptx" class="ptx hidden"><summary>Текст подкасту</summary><div id="ptxIn"></div></details>');
-  h+=blk(2,AUD(k),'🎧 Аудіо','Послухайте подкаст до теми — можна разом із текстом.',(AUT[k]?'<div class="aut"><b>«'+esc(AUT[k][0])+'»</b> · ≈'+AUT[k][1]+' хв</div>':'')+'<audio id="aud" controls preload="metadata" src="audio/'+b+'.mp3"></audio><div id="audMsg" class="note"></div>');
+  const EP=AUT[k]||[];
+  h+=blk(2,AUD(k),'🎧 Аудіо',EP.length>1?'Подкасти до теми ('+EP.length+'). Слухайте по черзі — можна разом із текстом.':'Послухайте подкаст до теми — можна разом із текстом.',EP.length?EP.map((e,i)=>'<div class="ep"><div class="aut">'+(EP.length>1?(i+1)+'. ':'')+'<b>«'+esc(e[1])+'»</b> · ≈'+e[2]+' хв'+(LS.get('nmt:aud:'+k+':'+i)?' · ✓ прослухано':'')+'</div><audio class="aud" data-i="'+i+'" controls preload="metadata" src="audio/'+b+e[0]+'.mp3"></audio></div>').join(''):'<div class="note">Аудіо до цієї теми ще не додано.</div>');
  }
  const n=t.v?2:3;
  h+=blk(n,tb>=80,'🏋 Тренувальний тест','50 завдань без обмеження часу; після кожної відповіді — правильна відповідь і пояснення. Радимо тренуватися, доки не наберете 80%.'+(tb!=null?' Ваш найкращий результат: <b>'+tb+'%</b>.':''),'<button data-m="tr" class="'+(!ctl?'pri':'')+'">🏋 Обрати тренувальний тест</button>',!ctl);
  h+=blk(n+1,dn,'📝 Підсумковий тест','Один раз, на весь екран, з лімітом часу. Результат надійде вчителю.','<button data-m="ctl" class="'+(ctl?'pri':'')+'">📝 Обрати підсумковий тест</button>'+(!dn&&(!rd||!(tb>=80))?'<div class="tip">Рекомендуємо спершу опрацювати '+(t.v?'галерею':'матеріал')+' й набрати 80% у тренувальному тесті.</div>':''),ctl);
  $('matBox').innerHTML=h;
  $('rules').innerHTML=ctl?RULES_CTL:RULES_TR;$('startBtn').textContent=ctl?'Почати підсумковий тест':'Почати тренувальний тест';
- if(!t.v){const a=$('aud');a.addEventListener('error',()=>{a.classList.add('hidden');$('audMsg').textContent='Аудіо до цієї теми ще не додано.'});a.addEventListener('ended',()=>{LS.set('nmt:aud:'+k,Date.now())});
+ if(!t.v){document.querySelectorAll('#matBox audio.aud').forEach(a=>{a.addEventListener('error',()=>{a.parentNode.querySelector('.aut').insertAdjacentHTML('beforeend',' · <span class="note">файл не знайдено</span>');a.classList.add('hidden')});a.addEventListener('play',()=>{document.querySelectorAll('#matBox audio.aud').forEach(o=>{if(o!==a)o.pause()})});a.addEventListener('ended',()=>{LS.set('nmt:aud:'+k+':'+a.dataset.i,Date.now());drawTopics()})});
   fetch('audio/'+b+'.txt').then(r=>r.ok?r.text():Promise.reject()).then(x=>{if(sel.top!==k)return;$('ptxIn').innerHTML=x.split(/\n\s*\n/).map(p=>'<p>'+esc(p.trim())+'</p>').join('');$('ptx').classList.remove('hidden')}).catch(()=>{});}
 }
 document.addEventListener('click',e=>{
